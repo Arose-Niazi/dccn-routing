@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Routing Algorithm Visualizer — Dijkstra, Bellman-Ford, Floyd-Warshall | DCCN Tools</title>
+    <meta name="description" content="Interactive routing algorithm visualizer. Build network topologies and watch Dijkstra, Bellman-Ford, and Floyd-Warshall find shortest paths step by step.">
+    <meta name="author" content="Arose Niazi">
+    <link rel="canonical" href="https://dccn.arose-niazi.me/routing/">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#6366f1">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Routing Algorithm Visualizer — Dijkstra, Bellman-Ford, Floyd-Warshall">
+    <meta property="og:description" content="Interactive routing algorithm visualizer. Build network topologies and watch shortest path algorithms step by step.">
+    <meta property="og:url" content="https://dccn.arose-niazi.me/routing/">
+    <meta property="og:site_name" content="DCCN Tools">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Routing Algorithm Visualizer | DCCN Tools">
+    <meta name="twitter:description" content="Visualize Dijkstra, Bellman-Ford, and Floyd-Warshall routing algorithms on interactive network graphs.">
+
+    <!-- JSON-LD -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Routing Algorithm Visualizer",
+        "description": "Interactive routing algorithm visualizer for Dijkstra, Bellman-Ford, and Floyd-Warshall algorithms on network graphs.",
+        "url": "https://dccn.arose-niazi.me/routing/",
+        "applicationCategory": "EducationalApplication",
+        "author": {
+            "@type": "Person",
+            "name": "Arose Niazi",
+            "url": "https://github.com/arose-niazi"
+        },
+        "isPartOf": {
+            "@type": "WebSite",
+            "name": "DCCN Tools",
+            "url": "https://dccn.arose-niazi.me/"
+        }
+    }
+    </script>
+
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="suite-nav"><a href="https://dccn.arose-niazi.me/">← DCCN Suite</a></nav>
+
+    <header class="app-header">
+        <div class="header-content">
+            <h1>🔀 Routing Algorithm Visualizer</h1>
+            <p>Build network topologies and visualize shortest path algorithms step by step</p>
+        </div>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">🌙</button>
+    </header>
+
+    <main class="container">
+        <!-- Controls Panel -->
+        <section class="card controls-panel">
+            <h2>⚙️ Controls</h2>
+            <div class="controls-grid">
+                <div class="control-group">
+                    <label for="algorithmSelect">Algorithm</label>
+                    <select id="algorithmSelect">
+                        <option value="dijkstra">Dijkstra's Algorithm</option>
+                        <option value="bellman-ford">Bellman-Ford Algorithm</option>
+                        <option value="floyd-warshall">Floyd-Warshall (All Pairs)</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="sourceSelect">Source Node</label>
+                    <select id="sourceSelect"><option value="">— select —</option></select>
+                </div>
+                <div class="control-group" id="destGroup">
+                    <label for="destSelect">Destination Node</label>
+                    <select id="destSelect"><option value="">— select —</option></select>
+                </div>
+                <div class="control-group">
+                    <label for="speedRange">Speed</label>
+                    <input type="range" id="speedRange" min="100" max="2000" value="800" step="100">
+                    <span id="speedLabel">800ms</span>
+                </div>
+            </div>
+            <div class="btn-row">
+                <button class="btn btn-primary" id="runBtn" disabled>▶ Run</button>
+                <button class="btn btn-secondary" id="stepBtn" disabled>⏭ Step</button>
+                <button class="btn btn-secondary" id="resetBtn">↺ Reset</button>
+                <button class="btn btn-accent" id="shareBtn">🔗 Share</button>
+            </div>
+        </section>
+
+        <!-- Graph Builder -->
+        <section class="card graph-section">
+            <div class="graph-header">
+                <h2>📐 Network Graph</h2>
+                <div class="graph-tools">
+                    <button class="btn btn-small btn-tool active" id="addNodeBtn" title="Click canvas to add node">+ Node</button>
+                    <button class="btn btn-small btn-tool" id="addEdgeBtn" title="Drag between nodes to add edge">+ Edge</button>
+                    <button class="btn btn-small btn-tool" id="moveBtn" title="Drag nodes to reposition">✋ Move</button>
+                    <button class="btn btn-small btn-tool" id="deleteBtn" title="Click node/edge to delete">✕ Delete</button>
+                    <span class="separator">|</span>
+                    <button class="btn btn-small" id="loadExampleBtn">📦 Load Example</button>
+                    <button class="btn btn-small" id="clearGraphBtn">🗑 Clear</button>
+                    <button class="btn btn-small" id="importBtn">📥 Import</button>
+                </div>
+            </div>
+            <div class="canvas-wrapper">
+                <canvas id="graphCanvas" width="900" height="500"></canvas>
+            </div>
+            <div class="graph-legend">
+                <span class="legend-item"><span class="legend-dot" style="background:#9ca3af"></span> Unvisited</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#facc15"></span> Current</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#22c55e"></span> Visited</span>
+                <span class="legend-item"><span class="legend-dot" style="background:var(--accent)"></span> Shortest Path</span>
+            </div>
+        </section>
+
+        <!-- Import Modal -->
+        <div class="modal-overlay" id="importModal">
+            <div class="modal card">
+                <h3>📥 Import Graph</h3>
+                <div class="import-tabs">
+                    <button class="btn btn-small active" data-tab="edgelist">Edge List</button>
+                    <button class="btn btn-small" data-tab="matrix">Adjacency Matrix</button>
+                </div>
+                <div id="edgelistTab" class="import-tab active">
+                    <p class="hint">One edge per line: <code>source dest weight</code> (e.g., <code>A B 5</code>)</p>
+                    <textarea id="edgeListInput" rows="8" placeholder="A B 4&#10;A C 2&#10;B D 3&#10;C B 1&#10;C D 5"></textarea>
+                </div>
+                <div id="matrixTab" class="import-tab">
+                    <p class="hint">Comma-separated matrix. Use <code>INF</code> for no edge. First row = node labels (optional).</p>
+                    <textarea id="matrixInput" rows="8" placeholder="A,B,C,D&#10;0,4,2,INF&#10;INF,0,INF,3&#10;INF,1,0,5&#10;INF,INF,INF,0"></textarea>
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-primary" id="importConfirmBtn">Import</button>
+                    <button class="btn btn-secondary" id="importCancelBtn">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Example Selection Modal -->
+        <div class="modal-overlay" id="exampleModal">
+            <div class="modal card">
+                <h3>📦 Load Example Topology</h3>
+                <div class="example-grid" id="exampleGrid"></div>
+                <div class="btn-row">
+                    <button class="btn btn-secondary" id="exampleCancelBtn">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Algorithm Info -->
+        <section class="card" id="algoInfo">
+            <h2 id="algoInfoTitle">ℹ️ Dijkstra's Algorithm</h2>
+            <p id="algoInfoDesc">Finds the shortest path from a single source to all other nodes. Works only with non-negative edge weights. Time complexity: O((V + E) log V) with a min-heap.</p>
+        </section>
+
+        <!-- Step Table -->
+        <section class="card" id="stepSection" style="display:none">
+            <h2>📊 Step-by-Step Progress</h2>
+            <div class="step-counter">Step <span id="stepNum">0</span> / <span id="totalSteps">0</span></div>
+            <div class="table-wrapper">
+                <table id="stepTable">
+                    <thead id="stepTableHead"></thead>
+                    <tbody id="stepTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Floyd-Warshall Matrix -->
+        <section class="card" id="fwSection" style="display:none">
+            <h2>📐 Distance Matrix (k = <span id="fwK">—</span>)</h2>
+            <div class="table-wrapper">
+                <table id="fwTable">
+                    <thead id="fwTableHead"></thead>
+                    <tbody id="fwTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Routing Table -->
+        <section class="card" id="routingSection" style="display:none">
+            <h2>🗺️ Final Routing Table</h2>
+            <div class="table-wrapper">
+                <table id="routingTable">
+                    <thead id="routingTableHead"></thead>
+                    <tbody id="routingTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- History -->
+        <section class="card" id="historySection">
+            <h2>📜 History</h2>
+            <div id="historyList" class="history-list">
+                <p class="hint">Run an algorithm to see history entries here.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="app-footer">
+        <p>Built by <a href="https://github.com/arose-niazi" target="_blank" rel="noopener">Arose Niazi</a></p>
+    </footer>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>

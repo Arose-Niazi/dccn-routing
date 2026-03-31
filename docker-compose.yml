@@ -1,0 +1,7 @@
+services:
+  dccn-routing-web:
+    container_name: dccn-routing-web
+    build: .
+    ports:
+      - "8087:80"
+    restart: unless-stopped

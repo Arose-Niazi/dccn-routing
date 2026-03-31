@@ -1,0 +1,17 @@
+{
+  "name": "Routing Algorithm Visualizer",
+  "short_name": "Routing Viz",
+  "description": "Visualize Dijkstra, Bellman-Ford, and Floyd-Warshall routing algorithms step by step on interactive network graphs.",
+  "start_url": "/routing/",
+  "scope": "/routing/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#6366f1",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
